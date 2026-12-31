@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no"
+  /><title>The Last Rescue</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      touch-action: none;
+    }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #0b131b;
+      color: #fff1cc;
+      font:
+        14px Georgia,
+        serif;
+    }
+    canvas,
+    section {
+      position: fixed;
+      inset: 0;
+    }
+    section {
+      pointer-events: none;
+    }
+    button {
+      pointer-events: auto;
+      cursor: pointer;
+      color: #ffe6a2;
+      border: 1px solid #ffdf8d88;
+      background: linear-gradient(#28232af5, #100f19ee);
+      font: bold 12px Georgia;
+      letter-spacing: 2px;
+      padding: 14px 22px;
+      box-shadow: 0 3px 16px #0006;
+    }
+    button:hover,
+    button:active {
+      color: white;
+      border-color: #ffe5a4;
+      filter: brightness(1.35);
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    #title,
+    #end {
+      background:
+        linear-gradient(
+          90deg,
+          #080b15f5,
+          rgba(11, 17, 29, 0.76) 32%,
+          transparent 70%
+        ),
+        linear-gradient(0deg, #100a14b0, transparent 28%);
+      display: flex;
+      align-items: center;
+      padding-left: 7vw;
+    }
+    #title article {
+      text-align: center;
+      width: 45vw;
+    }
+    h1 {
+      font-size: 7.9vw;
+      font-weight: 400;
+      line-height: 0.89;
+      letter-spacing: -0.05em;
+      margin: 3.5vh 0;
+      background: linear-gradient(#ffffea, #ffd883 48%, #fffae7 55%, #cc893a);
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 5px 10px #0008);
+    }
+    small {
+      font: 600 clamp(9px, 1vw, 15px) Arial;
+      letter-spacing: 0.32em;
+      color: #e8c381;
+    }
+    p {
+      font-size: clamp(13px, 1.4vw, 24px);
+      line-height: 1.5;
+      text-shadow: 0 2px 6px #000;
+      max-width: 34em;
+    }
+    #start,
+    #retry {
+      margin-top: 2vh;
+      width: 23vw;
+      min-width: 150px;
+      background: linear-gradient(110deg, #be803c, #ffe8aa, #c9904d);
+      color: #251616;
+      outline: 1px solid #ffc882;
+      outline-offset: 4px;
+      letter-spacing: 4px;
+    }
+    #hud {
+      background: linear-gradient(
+        #0a101cb0,
+        transparent 18%,
+        transparent 76%,
+        #070714af
+      );
+      text-shadow: 0 2px 4px #000;
+      font: bold 12px Arial;
+      letter-spacing: 1.5px;
+    }
+    #stats,
+    #objective,
+    #actions,
+    #hint,
+    #stick,
+    #tips,
+    #sound {
+      position: absolute;
+    }
+    #stats {
+      top: 4%;
+      left: 3%;
+      width: 23%;
+    }
+    #objective {
+      top: 4%;
+      left: 28%;
+      width: 44%;
+      text-align: center;
+      font: 18px Georgia;
+    }
+    #enemy {
+      font: 11px Arial;
+      margin: auto;
+      width: 75%;
+    }
+    #actions {
+      bottom: 5%;
+      right: 3%;
+      display: flex;
+      align-items: end;
+      gap: 8px;
+    }
+    #actions button {
+      border-radius: 50%;
+      height: 82px;
+      width: 82px;
+      padding: 0;
+      font: bold 10px Arial;
+      letter-spacing: 1px;
+    }
+    #actions #attack {
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(#8b3823, #270e11);
+    }
+    #ult.ready {
+      box-shadow: 0 0 22px gold;
+      background: #885518;
+    }
+    #hint {
+      bottom: 23%;
+      left: 15%;
+      width: 70%;
+      text-align: center;
+      font: italic 20px Georgia;
+    }
+    #tips {
+      bottom: 5%;
+      left: 3%;
+      font-size: 10px;
+    }
+    #stick {
+      bottom: 6%;
+      left: 5%;
+      border: 2px solid #fffa;
+      border-radius: 50%;
+      width: 104px;
+      height: 104px;
+      pointer-events: auto;
+      background: #0003;
+      display: none;
+    }
+    #stick i {
+      position: absolute;
+      left: 32px;
+      top: 32px;
+      background: #fff8;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+    }
+    #sound {
+      right: 2%;
+      top: 3%;
+      padding: 9px;
+      z-index: 5;
+      font-size: 10px;
+    }
+    b {
+      display: block;
+      margin: 6px 0;
+      height: 6px;
+      background: #160d14;
+      box-shadow: 0 0 0 1px #e8c38188;
+    }
+    b i {
+      display: block;
+      background: linear-gradient(90deg, #a11521, #ff7254);
+      height: 100%;
+    }
+    #charge {
+      background: #ffcd54;
+    }
+    #end {
+      z-index: 4;
+      background: #080914df;
+    }
+    h2 {
+      font: 5vw Georgia;
+      margin: 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (pointer: coarse), (max-width: 780px) {
+      #stick {
+        display: block;
+      }
+      #tips {
+        display: none;
+      }
+      #actions {
+        transform: scale(0.76);
+        transform-origin: bottom right;
+      }
+      #hint {
+        font-size: 15px;
+        bottom: 32%;
+      }
+      #objective {
+        font-size: 14px;
+      }
+      #stats {
+        font-size: 9px;
+      }
+      button {
+        padding: 10px;
+      }
+      #title p {
+        font-size: 12px;
+      }
+    }
+    @media (orientation: portrait) {
+      #title article {
+        width: 86vw;
+      }
+      #title {
+        align-items: end;
+        padding-bottom: 8vh;
+        background: linear-gradient(0deg, #080b15, transparent);
+      }
+      h1 {
+        font-size: 13vw;
+      }
+      #objective {
+        top: 12%;
+        width: 90%;
+        left: 5%;
+      }
+      #stats {
+        width: 55%;
+      }
+      #actions {
+        transform: scale(0.68);
+      }
+    }
+  </style>
+  <canvas></canvas>
+  <section id="title">
+    <article>
+      <small>✦　 A ROYAL OATH 　✦</small>
+      <h1>THE LAST<br />RESCUE</h1>
+      <small>━━━━　◆　━━━━</small>
+      <p>
+        The Red King took your sister.<br />Follow the firelit trail and bring
+        her home.
+      </p>
+      <button id="start" disabled>LOADING</button>
+    </article>
+  </section>
+  <section id="hud" hidden>
+    <div id="stats">
+      ♛　COMMANDER <span id="hp"></span><b><i id="life"></i></b
+      ><b><i id="charge"></i></b><span id="zone"></span>
+    </div>
+    <div id="objective">
+      <small id="region"></small>
+      <div id="goal"></div>
+      <div id="enemy"></div>
+    </div>
+    <div id="hint"></div>
+    <div id="tips">
+      WASD · MOVE　 DRAG · CAMERA　 SPACE · DODGE　 J · ATTACK　 K · ULTIMATE　
+      P · PAUSE
+    </div>
+    <div id="stick"><i></i></div>
+    <div id="actions">
+      <button id="dodge">DODGE</button><button id="attack">ATTACK</button
+      ><button id="ult">ULTIMATE</button>
+    </div>
+  </section>
+  <button id="sound">▶ PLAY MUSIC</button>
+  <section id="end" hidden>
+    <article>
+      <small>THE LAST RESCUE</small>
+      <h2 id="result"></h2>
+      <p id="reason"></p>
+      <button id="retry">RETRY</button>
+    </article>
+  </section>
+  <script src="assets.js"></script>
+  <script src="play.js"></script>
+</html>
